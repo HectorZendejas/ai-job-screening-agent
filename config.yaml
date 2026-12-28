@@ -1,0 +1,204 @@
+# ============================================================
+#  Configuração do agente de busca e triagem de vagas
+# ============================================================
+
+candidato:
+  nome: "Hector"
+  sobrenome: "Zendejas Rebouças"
+  email: "hectorzr10@gmail.com"
+  telefone: "+55 85 99957-0916"
+  github: "https://github.com/HectorZendejas"
+  linkedin: "https://www.linkedin.com/in/hector-zendejas-rebou%C3%A7as-717964327/"
+  # Cidadão americano: vagas remotas "US only" são aceitas.
+  autorizado_trabalhar_eua: true
+
+# ------------------------------------------------------------
+# Execução
+# ------------------------------------------------------------
+execucao:
+  max_avaliacoes_ia_por_execucao: 60 # limita custo da API por execução
+  email_resumo: true                 # manda um resumo de cada execução para o seu Gmail
+  email_resumo_para: ""              # vazio = o próprio GMAIL_ADDRESS do .env
+
+# ------------------------------------------------------------
+# IA (Claude)
+# ------------------------------------------------------------
+ia:
+  # "gemini" = Google Gemini, plano gratuito (GEMINI_API_KEY no .env)
+  # "claude" = Anthropic Claude, pago (ANTHROPIC_API_KEY no .env)
+  provedor: "gemini"
+  # Em ordem de preferência: se um estiver sobrecarregado/sem cota, usa o próximo
+  modelo_gemini: ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+  intervalo_segundos: 5              # pausa entre chamadas (respeita o limite do plano grátis)
+  modelo: "claude-opus-5-5"          # usado só quando provedor: "claude"
+  score_minimo: 65                   # 0-100: só recomenda vagas a partir desta nota
+  preferencias: |
+    - Busco vagas de entrada: estágio, trainee, júnior ou "entry level"/"new grad".
+    - Áreas preferidas: desenvolvimento de software (Python, Java, JavaScript/React/Node),
+      IA/Machine Learning, engenharia de prompts / LLM, QA de sistemas de IA,
+      e funções técnicas próximas ao cliente (solutions engineer, technical support, AI trainer).
+    - Somente remoto (ou híbrido em Fortaleza-CE).
+    - Sou cidadão americano (autorizado a trabalhar nos EUA, sem visto) e brasileiro:
+      vagas remotas restritas aos EUA ou ao Brasil são elegíveis.
+    - Já sou formado e NÃO estou matriculado em faculdade: estágios/internships que exigem
+      matrícula ativa ("currently enrolled", "returning to school", "students only",
+      "pursuing a degree") NÃO são elegíveis. Programas para recém-formados (new grad,
+      graduate, early career, trainee) são ótimos.
+    - Vagas que exigem 3+ anos de experiência, senioridade pleno/sênior,
+      trabalho presencial fora de Fortaleza, ou residência em outros países
+      (Europa, Canadá, Índia etc.) devem receber score baixo.
+
+# ------------------------------------------------------------
+# Pré-filtro barato (antes de gastar IA)
+# ------------------------------------------------------------
+filtros:
+  titulo_incluir:
+    - developer
+    - desenvolvedor
+    - desarrollador
+    - engineer
+    - engenheiro
+    - programador
+    - software
+    - python
+    - java
+    - javascript
+    - react
+    - node
+    - frontend
+    - front-end
+    - backend
+    - back-end
+    - full stack
+    - fullstack
+    - machine learning
+    - ml
+    - ai
+    - ia
+    - llm
+    - prompt
+    - data
+    - dados
+    - qa
+    - intern
+    - internship
+    - estágio
+    - estagiário
+    - trainee
+    - junior
+    - júnior
+    - jr
+    - graduate
+    - entry
+  titulo_excluir:
+    - senior
+    - sênior
+    - sr
+    - staff
+    - principal
+    - lead
+    - head
+    - manager
+    - director
+    - diretor
+    - architect
+    - pleno
+    - mid-level
+    - intermediate
+    - sales
+    - account executive
+    - "ii"
+    - "iii"
+    - "iv"
+    - "3"
+    - "4"
+    - "5"
+    - l3
+    - l4
+    - l5
+    - phd
+    - legal
+    - seller
+    - vendedor
+    - vendedora
+    - arquiteto
+    - especialista
+    - specialist
+    - evangelist
+    - advocate
+    - auditoria
+  locais_aceitos:
+    - worldwide
+    - anywhere
+    - global
+    - remote
+    - remoto
+    - latam
+    - latin america
+    - america latina
+    - américa latina
+    - south america
+    - americas
+    - brazil
+    - brasil
+    - fortaleza
+    - ceará
+  # Se o local citar uma destas regiões (sem citar também LATAM/Brasil/worldwide),
+  # a vaga é descartada.
+  locais_bloqueados:
+    - europe
+    - emea
+    - uk
+    - united kingdom
+    - canada
+    - india
+    - apac
+    - asia
+    - australia
+    - germany
+    - spain
+    - portugal
+  locais_eua:          # bloqueados, a menos que autorizado_trabalhar_eua = true
+    - usa
+    - united states
+    - us only
+    - "us"
+
+# ------------------------------------------------------------
+# Fontes de vagas
+# ------------------------------------------------------------
+fontes:
+  remotive:
+    ativo: true
+    categorias: ["software-dev", "data", "qa", "all-others"]
+  remoteok:
+    ativo: true
+    tags: ["dev", "python", "javascript", "java", "react", "ai", "machine learning", "junior", "qa"]
+  # Empresas que usam Greenhouse: o "token" é o trecho da URL
+  # boards.greenhouse.io/<token>. Adicione as empresas que te interessam.
+  greenhouse:
+    ativo: true
+    # Testadas em 16/12/2026: existem e têm vagas de entrada/remotas compatíveis.
+    empresas: [
+      # Brasil
+      "nubank", "c6bank", "quintoandar", "stone", "vtex", "wildlifestudios", "jusbrasil", "ebanx",
+      # Remoto global / LATAM / EUA
+      "canonical", "gitlab", "remotecom", "turing", "celonis", "figma", "coinbase", "reddit",
+      "pinterest", "chime", "twilio", "affirm", "databricks", "brex", "datadog", "dropbox",
+      "mongodb", "fivetran", "grafanalabs", "elastic", "launchdarkly", "planetscale", "scaleai",
+    ]
+  # Empresas que usam Lever: jobs.lever.co/<empresa>
+  lever:
+    ativo: true
+    empresas: ["toptal", "ciandt"]
+  # Lê os e-mails de "Alertas de vaga" do LinkedIn no seu Gmail (somente leitura).
+  linkedin_alertas:
+    ativo: true
+    dias: 3
+  # Vagas anunciadas por recrutadores em comunidades brasileiras no GitHub.
+  # Quando o anúncio pede currículo por e-mail, o endereço aparece no relatório.
+  github_vagas:
+    ativo: true
+    dias: 30
+    repositorios: ["frontendbr/vagas", "backend-br/vagas", "react-brasil/vagas", "qa-brasil/vagas",
+                   "soujava/vagas-java", "phpdevbr/vagas", "dotnetdevbr/vagas", "datascience-br/vagas"]
